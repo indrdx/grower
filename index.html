@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Public Search - Card View</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Triveni Engineering and Industries Ltd.</h1>
+    <p>Milak Naryanpur | Zone: Maanpur | Circle: Bizarkhata</p>
+  </header>
+
+  <div class="container">
+    <h2>🔍 Grower Search</h2>
+    <div class="search-box">
+      <input type="text" id="vCode" placeholder="Enter V Code">
+      <input type="text" id="gCode" placeholder="Enter G Code">
+      <button onclick="findData()">Find</button>
+      <button onclick="resetSearch()">Reset</button>
+    </div>
+
+    <div id="resultCard" class="card" style="display:none;"></div>
+  </div>
+
+  <footer>
+    <p>© IND-RDX Company | Created by <span>Sanjeet Singh</span></p>
+  </footer>
+
+  <script>
+    let excelData = [];
+
+    // Load data from localStorage (Admin uploaded file)
+    window.onload = function() {
+      const savedData = localStorage.getItem("excelData");
+      if (savedData) {
+        excelData = JSON.parse(savedData);
+      }
+    }
+
+    function findData() {
+      const vCode = document.getElementById("vCode").value.trim();
+      const gCode = document.getElementById("gCode").value.trim();
+      const card = document.getElementById("resultCard");
+
+      if (!vCode && !gCode) {
+        alert("Please enter V Code and G Code");
+        return;
+      }
+
+      const headers = excelData[0];
+      const vIndex = headers.findIndex(h => h.toLowerCase().includes("v code"));
+      const gIndex = headers.findIndex(h => h.toLowerCase().includes("g code"));
+
+      const row = excelData.find((row, i) => {
+        if (i === 0) return false;
+        return row[vIndex] == vCode && row[gIndex] == gCode;
+      });
+
+      if (row) {
+        let html = `
+          <h3>Grower Details</h3>
+          <table>
+            <tr><td><b>Village</b></td><td>${row[headers.findIndex(h => h.toLowerCase().includes("village"))] || ""}</td></tr>
+            <tr><td><b>Block</b></td><td>${row[headers.findIndex(h => h.toLowerCase().includes("block"))] || ""}</td></tr>
+            <tr><td><b>Circle</b></td><td>${row[headers.findIndex(h => h.toLowerCase().includes("circle"))] || ""}</td></tr>
+            <tr><td><b>V Code</b></td><td>${row[vIndex]}</td></tr>
+            <tr><td><b>G Code</b></td><td>${row[gIndex]}</td></tr>
+            <tr><td><b>Grower Name</b></td><td>${row[headers.findIndex(h => h.toLowerCase().includes("grower"))] || ""}</td></tr>
+            <tr><td><b>Father Name</b></td><td>${row[headers.findIndex(h => h.toLowerCase().includes("father"))] || ""}</td></tr>
+            <tr>
+  <td><b>Mobile</b></td>
+  <td>
+    ${row[headers.findIndex(h => h.toLowerCase().includes("mobile"))] || ""}
+    ${row[headers.findIndex(h => h.toLowerCase().includes("mobile"))] 
+      ? `<a href="tel:${row[headers.findIndex(h => h.toLowerCase().includes("mobile"))]}" 
+           class="call-btn">📞 Call Now</a>` 
+      : ""}
+  </td>
+</tr>
+
+          </table>
+          <button onclick="printCard()">🖨 Print Card</button>
+        `;
+        card.innerHTML = html;
+        card.style.display = "block";
+      } else {
+        card.innerHTML = "<p style='color:red;'>❌ Data not found</p>";
+        card.style.display = "block";
+      }
+    }
+
+    function resetSearch() {
+      document.getElementById("vCode").value = "";
+      document.getElementById("gCode").value = "";
+      document.getElementById("resultCard").style.display = "none";
+    }
+
+    function printCard() {
+      const cardContent = document.getElementById("resultCard").innerHTML;
+      const printWindow = window.open("", "", "width=800,height=600");
+      printWindow.document.write("<html><head><title>Print Card</title>");
+      printWindow.document.write("<style>body{font-family:Arial;} table{width:100%;border-collapse:collapse;} td{padding:8px;border:1px solid #ddd;}</style>");
+      printWindow.document.write("</head><body>");
+      printWindow.document.write(cardContent);
+      printWindow.document.write("</body></html>");
+      printWindow.document.close();
+      printWindow.print();
+    }
+  </script>
+</body>
+</html>

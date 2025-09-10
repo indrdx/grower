@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Upload Excel</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Admin Panel</h1>
+    <p>Upload Excel Data (Only for Admin)</p>
+  </header>
+
+  <div class="container">
+    <input type="file" id="upload" accept=".xlsx, .xls" />
+    <button onclick="clearData()">❌ Clear Saved Data</button>
+    <p id="status"></p>
+  </div>
+
+  <script>
+    document.getElementById('upload').addEventListener('change', handleFile, false);
+
+    function handleFile(e) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const data = new Uint8Array(event.target.result);
+        const workbook = XLSX.read(data, { type: 'array' });
+        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+        const excelData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+        // Save in localStorage
+        localStorage.setItem("excelData", JSON.stringify(excelData));
+        document.getElementById("status").innerText = "✅ Data uploaded successfully!";
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearData() {
+      localStorage.removeItem("excelData");
+      document.getElementById("status").innerText = "❌ Data cleared!";
+    }
+  </script>
+</body>
+</html>
